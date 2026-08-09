@@ -221,10 +221,13 @@ export default function LoginCard() {
             variant="outline"
             onClick={handleGitHubAuth}
             disabled={loading}
-            className="h-12 w-full justify-center gap-3 rounded-xl border-slate-200 bg-white font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900"
+            className="h-12 w-full justify-center gap-2 sm:gap-3 rounded-xl border-slate-200 bg-white font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900"
           >
-            <FaGithub size={20} className="text-slate-900" />
-            Continue with GitHub
+            <FaGithub size={20} className="text-slate-900 shrink-0" />
+            <span>Continue with GitHub</span>
+            <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800 border border-amber-200 shrink-0">
+              Coming Soon
+            </span>
           </Button>
 
           <p className="pt-2 text-center text-sm text-slate-600">
