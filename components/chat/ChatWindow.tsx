@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { Sparkles, Layers, Loader2, Trash2, BookOpen } from "lucide-react";
 import Message, { ChatMessage } from "./Message";
 import ChatInput from "./ChatInput";
 import { api } from "@/lib/api";

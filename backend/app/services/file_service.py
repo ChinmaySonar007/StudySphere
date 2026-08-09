@@ -9,6 +9,11 @@ ALLOWED_EXTENSIONS = {
     ".pdf",
     ".docx",
     ".pptx",
+    ".txt",
+    ".md",
+    ".text",
+    ".csv",
+    ".json",
 }
 
 

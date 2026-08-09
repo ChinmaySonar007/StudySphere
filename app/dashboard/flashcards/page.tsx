@@ -263,15 +263,25 @@ export default function FlashcardsPage() {
           <div className="space-y-6">
             <div
               onClick={() => setIsFlipped(!isFlipped)}
-              className="perspective-1000 w-full cursor-pointer"
+              className="w-full cursor-pointer perspective-1000"
+              style={{ perspective: "1000px" }}
             >
               <div
-                className={`relative w-full min-h-[320px] rounded-3xl transition-transform duration-500 transform-style-3d shadow-xl border border-slate-200 bg-white ${
-                  isFlipped ? "rotate-y-180" : ""
-                }`}
+                className="relative w-full min-h-[340px] rounded-3xl transition-transform duration-500 transform-style-3d shadow-xl border border-slate-200 bg-white"
+                style={{
+                  transformStyle: "preserve-3d",
+                  WebkitTransformStyle: "preserve-3d",
+                  transform: isFlipped ? "rotateY(180deg)" : "rotateY(0deg)",
+                }}
               >
                 {/* Front Side */}
-                <div className="absolute inset-0 backface-hidden p-8 flex flex-col justify-between rounded-3xl bg-gradient-to-br from-indigo-50/50 via-white to-purple-50/50">
+                <div
+                  className="absolute inset-0 backface-hidden p-8 flex flex-col justify-between rounded-3xl bg-gradient-to-br from-indigo-50/50 via-white to-purple-50/50"
+                  style={{
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
+                  }}
+                >
                   <div className="flex items-center justify-between text-xs text-slate-400 font-semibold">
                     <span className="uppercase tracking-wider">Front Question</span>
                     <span>Click card to flip</span>
@@ -290,7 +300,15 @@ export default function FlashcardsPage() {
                 </div>
 
                 {/* Back Side */}
-                <div className="absolute inset-0 backface-hidden rotate-y-180 p-8 flex flex-col justify-between rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white">
+                <div
+                  className="absolute inset-0 backface-hidden p-8 flex flex-col justify-between rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white"
+                  style={{
+                    backfaceVisibility: "hidden",
+                    WebkitBackfaceVisibility: "hidden",
+                    transform: "rotateY(180deg)",
+                    WebkitTransform: "rotateY(180deg)",
+                  }}
+                >
                   <div className="flex items-center justify-between text-xs text-indigo-300 font-semibold">
                     <span className="uppercase tracking-wider">Back Answer</span>
                     <span>Answer details</span>

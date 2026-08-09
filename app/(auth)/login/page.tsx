@@ -12,9 +12,11 @@ export default function LoginPage() {
       <AnimatedGrid />
 
 
-      <main className="relative z-10 flex min-h-screen">
-        <AuthShowcase />
-        <LoginCard />
+      <main className="relative z-10 flex min-h-screen items-center justify-center px-6 py-10 lg:px-16">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-16">
+          <AuthShowcase />
+          <LoginCard />
+        </div>
       </main>
     </GlassBackground>
   );

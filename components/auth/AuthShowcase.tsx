@@ -29,15 +29,15 @@ export default function AuthShowcase() {
         <motion.h1
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-6xl font-extrabold leading-tight"
+          className="text-6xl font-extrabold leading-tight text-slate-900"
         >
           Learn Smarter with
-          <span className="block bg-gradient-to-r from-indigo-400 via-violet-400 to-cyan-400 bg-clip-text text-transparent">
+          <span className="block bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 bg-clip-text text-transparent">
             StudySphere AI
           </span>
         </motion.h1>
 
-        <p className="mt-8 text-lg text-slate-400">
+        <p className="mt-8 text-lg text-slate-600">
           Upload your notes, chat with AI,
           generate quizzes, flashcards,
           mind maps and revision plans.
@@ -51,20 +51,20 @@ export default function AuthShowcase() {
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: index * 0.2 }}
-              className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-2xl"
+              className="rounded-2xl border border-white/80 bg-white/70 p-5 backdrop-blur-xl shadow-md"
             >
               <div className="flex items-center gap-4">
 
-                <div className="rounded-xl bg-indigo-500/20 p-3">
-                  <card.icon className="h-6 w-6 text-indigo-400" />
+                <div className="rounded-xl bg-indigo-50 p-3">
+                  <card.icon className="h-6 w-6 text-indigo-600" />
                 </div>
 
                 <div>
-                  <h3 className="font-semibold">
+                  <h3 className="font-semibold text-slate-900">
                     {card.title}
                   </h3>
 
-                  <p className="text-sm text-slate-400">
+                  <p className="text-sm text-slate-600">
                     {card.desc}
                   </p>
                 </div>

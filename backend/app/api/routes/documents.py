@@ -61,16 +61,27 @@ def upload(
     return document
 
 
+from app.core.config import settings
+
+
 @router.get(
     "/",
     response_model=List[DocumentResponse],
 )
 def list_documents(
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
 ):
     """List all documents uploaded by the current user."""
-    return get_user_documents(db, current_user.id)
+    docs = get_user_documents(db, current_user.id)
+    upload_dir = settings.UPLOAD_DIR
+    for doc in docs:
+        if doc.status == "FAILED":
+            file_path = os.path.join(upload_dir, doc.filename)
+            if os.path.exists(file_path):
+                background_tasks.add_task(process_document, doc.id, file_path)
+    return docs
 
 
 @router.get(

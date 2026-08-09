@@ -24,7 +24,8 @@ class RAGQueryRequest(BaseModel):
 
 class Citation(BaseModel):
     page: int | None = None
-    content: str
+    content: str = ""
+    snippet: str | None = None
     document_id: str | None = None
 
 

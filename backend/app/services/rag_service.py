@@ -282,9 +282,12 @@ def query_rag_pipeline(
                 "page": doc_page,
                 "text": cleaned
             })
+            snippet_text = cleaned[:240] + ("..." if len(cleaned) > 240 else "")
             citations.append({
                 "page": doc_page,
-                "snippet": cleaned[:180] + ("..." if len(cleaned) > 180 else "")
+                "content": snippet_text,
+                "snippet": snippet_text,
+                "document_id": str(document_id) if document_id else None,
             })
 
     # Get document metadata if document_id is provided

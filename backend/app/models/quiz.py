@@ -1,3 +1,4 @@
+import json
 from sqlalchemy import String, Text, DateTime, ForeignKey, Integer, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -32,3 +33,16 @@ class QuizQuestion(Base):
     explanation: Mapped[str] = mapped_column(Text, nullable=False, default="")
 
     quiz = relationship("Quiz", back_populates="questions")
+
+    @property
+    def options(self) -> list[str]:
+        if hasattr(self, "_options"):
+            return self._options
+        try:
+            return json.loads(self.options_json)
+        except Exception:
+            return []
+
+    @options.setter
+    def options(self, value: list[str]):
+        self._options = value

@@ -35,11 +35,10 @@ def process_document(
     document_id: int,
     path: str,
 ):
-
+    import traceback
     db = SessionLocal()
 
     try:
-
         document = (
             db.query(Document)
             .filter(Document.id == document_id)
@@ -57,15 +56,15 @@ def process_document(
         document.status = "READY"
         db.commit()
 
-        print(f"Indexed {chunks} chunks")
+        print(f"Successfully processed document {document_id}: indexed {chunks} chunks.")
 
     except Exception as e:
+        print(f"ERROR processing document {document_id}: {e}")
+        traceback.print_exc()
 
         if document:
             document.status = "FAILED"
             db.commit()
-
-        print(e)
 
     finally:
         db.close()

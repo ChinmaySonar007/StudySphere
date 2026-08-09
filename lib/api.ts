@@ -2,7 +2,7 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ||
   "http://localhost:8000";
 
-import { getToken } from "./auth";
+import { getToken, removeToken } from "./auth";
 
 interface RequestOptions extends RequestInit {
   params?: Record<string, string>;

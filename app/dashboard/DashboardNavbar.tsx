@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Bell, Menu, Moon, Search } from "lucide-react";
+import { Bell, Menu, Search } from "lucide-react";
 import { api } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 
@@ -64,10 +64,6 @@ export default function DashboardNavbar({ onToggleMenu }: DashboardNavbarProps) 
       </div>
 
       <div className="flex items-center gap-2 sm:gap-5">
-        <button className="rounded-xl p-2 sm:p-3 hover:bg-slate-100 text-slate-600" aria-label="Toggle theme">
-          <Moon size={20} />
-        </button>
-
         <button className="rounded-xl p-2 sm:p-3 hover:bg-slate-100 text-slate-600" aria-label="Notifications">
           <Bell size={20} />
         </button>
