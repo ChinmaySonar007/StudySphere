@@ -31,6 +31,7 @@ def create_quiz(db: Session, user_id: int, quiz_in: QuizCreate) -> Quiz:
             options_json=json.dumps(q.options),
             correct_answer=q.correct_answer,
             explanation=q.explanation,
+            citation=q.citation,
         )
         db.add(q_obj)
 

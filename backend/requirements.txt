@@ -16,3 +16,4 @@ langchain-google-genai>=1.0.0
 pypdf>=4.0.0
 python-dotenv>=1.0.0
 alembic>=1.13.0
+edge-tts>=6.1.0

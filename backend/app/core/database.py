@@ -26,16 +26,30 @@ except Exception as e:
 try:
     with engine.begin() as conn:
         from sqlalchemy import text
+        is_sqlite = str(engine.url).startswith("sqlite")
         for col_name, col_type in [
             ("bio", "VARCHAR(500) DEFAULT ''"),
             ("avatar_url", "VARCHAR(255) DEFAULT ''"),
             ("study_goal", "VARCHAR(255) DEFAULT 'Master your subjects with AI'"),
+            ("academic_level", "VARCHAR(150) DEFAULT 'Undergraduate — Computer Science'"),
             ("theme_preference", "VARCHAR(50) DEFAULT 'system'"),
+            ("preferences_json", "TEXT DEFAULT '{}'"),
         ]:
             try:
-                conn.execute(text(f"ALTER TABLE users ADD COLUMN IF NOT EXISTS {col_name} {col_type};"))
-            except Exception as alter_err:
-                print(f"Error adding column {col_name}: {alter_err}")
+                if is_sqlite:
+                    conn.execute(text(f"ALTER TABLE users ADD COLUMN {col_name} {col_type};"))
+                else:
+                    conn.execute(text(f"ALTER TABLE users ADD COLUMN IF NOT EXISTS {col_name} {col_type};"))
+            except Exception:
+                # Column already exists
+                pass
+        try:
+            if is_sqlite:
+                conn.execute(text("ALTER TABLE quiz_questions ADD COLUMN citation VARCHAR(64) DEFAULT '';"))
+            else:
+                conn.execute(text("ALTER TABLE quiz_questions ADD COLUMN IF NOT EXISTS citation VARCHAR(64) DEFAULT '';"))
+        except Exception:
+            pass
 except Exception as migration_err:
     print(f"User columns migration note: {migration_err}")
 

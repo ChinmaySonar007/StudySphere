@@ -1,304 +1,107 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { GraduationCap, Menu, X } from "lucide-react";
-
+import { useState } from "react";
+import { ArrowRight, BookOpen, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
+import ThemeToggle from "./ThemeToggle";
 
 const navLinks = [
-  {
-    name: "Features",
-    href: "#features",
-  },
-  {
-    name: "How it Works",
-    href: "#how-it-works",
-  },
-  {
-    name: "Testimonials",
-    href: "#testimonials",
-  },
+  { name: "Features", href: "#features" },
+  { name: "How it works", href: "#how-it-works" },
 ];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 30);
-    };
-
-    window.addEventListener("scroll", onScroll);
-
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   return (
-    <>
-      <motion.header
-        initial={{
-          opacity: 0,
-          y: -80,
-        }}
-        animate={{
-          opacity: 1,
-          y: 0,
-        }}
-        transition={{
-          duration: 0.6,
-        }}
-        className={`fixed left-1/2 top-4 z-50 -translate-x-1/2 transition-all duration-500
+    <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-zinc-800 bg-[#f9fafb]/90 dark:bg-[#131314]/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 text-slate-900 dark:text-zinc-100"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#1e1f20] text-indigo-600 dark:text-indigo-400">
+            <BookOpen className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <span className="text-base font-semibold tracking-tight">
+            StudySphere
+          </span>
+        </Link>
 
-        ${
-          scrolled
-            ? "w-[94%] lg:w-[82%] bg-black/45 backdrop-blur-3xl border border-white/10 shadow-[0_10px_60px_rgba(0,0,0,.45)] py-3"
-            : "w-[96%] lg:w-[88%] bg-white/[0.04] backdrop-blur-xl border border-white/5 py-4"
-        }
-
-        rounded-2xl`}
-      >
-        <div className="mx-auto flex h-14 items-center justify-between px-7">
-
-          {/* Logo */}
-          <Link
-            href="/"
-            className="flex items-center gap-3"
-          >
-            <motion.div
-              whileHover={{
-                rotate: 10,
-                scale: 1.08,
-              }}
-              transition={{
-                type: "spring",
-                stiffness: 300,
-              }}
-              className="
-              flex
-              h-12
-              w-12
-              items-center
-              justify-center
-
-              rounded-2xl
-
-              bg-gradient-to-br
-              from-indigo-500
-              via-violet-500
-              to-cyan-500
-
-              shadow-[0_0_35px_rgba(99,102,241,.45)]
-              "
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex items-center gap-7 text-sm text-slate-600 dark:text-zinc-400"
+        >
+          {navLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="hover:text-slate-900 dark:hover:text-zinc-100 transition-colors"
             >
-              <GraduationCap className="h-6 w-6 text-white" />
-            </motion.div>
+              {link.name}
+            </a>
+          ))}
+        </nav>
 
-            <div className="hidden sm:block">
-              <h1 className="font-bold tracking-tight">
-                StudySphere AI
-              </h1>
-
-              <p className="text-xs text-slate-500">
-                Your Personal AI Study OS
-              </p>
-            </div>
+        <div className="hidden md:flex items-center gap-2.5">
+          <ThemeToggle />
+          <Link href="/login">
+            <Button variant="ghost" size="sm">
+              Sign in
+            </Button>
           </Link>
+          <Link href="/signup">
+            <Button size="sm" className="gap-1.5 rounded-lg">
+              Get Started
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+          </Link>
+        </div>
 
-          {/* Desktop Navigation */}
+        <div className="flex md:hidden items-center gap-2">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-expanded={open}
+            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#1e1f20] text-slate-700 dark:text-zinc-200"
+          >
+            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
+      </div>
 
-          <nav className="hidden lg:flex items-center gap-10">
-
-            {navLinks.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className="
-                group
-                relative
-                text-sm
-                font-medium
-                text-slate-700
-                transition
-
-                hover:text-indigo-600
-                "
+      {open && (
+        <div className="md:hidden border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#1e1f20] px-4 py-4 space-y-3">
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-2">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={() => setOpen(false)}
+                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 dark:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800"
               >
-                {item.name}
-
-                <span
-                  className="
-                  absolute
-                  -bottom-2
-                  left-0
-
-                  h-[2px]
-                  w-0
-
-                  bg-gradient-to-r
-                  from-indigo-500
-                  to-cyan-400
-
-                  transition-all
-                  duration-300
-
-                  group-hover:w-full
-                  "
-                />
-              </Link>
+                {link.name}
+              </a>
             ))}
           </nav>
-
-          {/* Desktop Buttons */}
-
-          <div className="hidden lg:flex items-center gap-3">
-
-            <Link
-              href="/login"
-              className="inline-flex h-9 items-center justify-center rounded-full px-5 text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition"
-            >
-              Login
+          <div className="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-zinc-800">
+            <Link href="/login" className="flex-1" onClick={() => setOpen(false)}>
+              <Button variant="outline" className="w-full">
+                Sign in
+              </Button>
             </Link>
-
-            <Link
-              href="/signup"
-              className="inline-flex h-9 items-center justify-center rounded-xl clay-primary px-7 text-sm font-medium text-white shadow transition"
-            >
-              Get Started
-            </Link>
-
-          </div>
-
-          {/* Mobile Button */}
-
-          <motion.button
-            whileTap={{
-              scale: 0.9,
-            }}
-            onClick={() => setOpen(!open)}
-            aria-label="Toggle Menu"
-            className="
-            rounded-xl
-
-            border
-            border-white/10
-
-            bg-white/5
-
-            p-2
-
-            backdrop-blur-xl
-
-            lg:hidden
-            "
-          >
-            {open ? (
-              <X className="h-5 w-5 text-slate-800" />
-            ) : (
-              <Menu className="h-5 w-5 text-slate-800" />
-            )}
-          </motion.button>
-
-        </div>
-      </motion.header>
-
-      {/* Mobile Drawer */}
-
-      <AnimatePresence>
-
-        {open && (
-
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: -20,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            exit={{
-              opacity: 0,
-              y: -20,
-            }}
-            transition={{
-              duration: 0.25,
-            }}
-            className="
-            fixed
-            top-24
-            left-1/2
-            z-40
-
-            w-[94%]
-
-            -translate-x-1/2
-
-            rounded-2xl
-
-            border
-            border-slate-200/50
-
-            bg-slate-900/90
-
-            backdrop-blur-3xl
-
-            p-6
-
-            shadow-2xl
-
-            lg:hidden
-            "
-          >
-            <div className="flex flex-col gap-4">
-
-              {navLinks.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className="
-                  text-slate-200
-                  transition
-                  hover:text-white
-                  font-medium
-                  py-2
-                  px-3
-                  rounded-xl
-                  hover:bg-white/10
-                  "
-                >
-                  {item.name}
-                </Link>
-              ))}
-
-              <div className="h-px w-full bg-white/10 my-1" />
-
-              <Link
-                href="/login"
-                onClick={() => setOpen(false)}
-                className="flex w-full items-center justify-center h-11 text-slate-100 hover:text-white bg-white/10 hover:bg-white/20 text-base font-medium rounded-xl transition"
-              >
-                Login
-              </Link>
-
-              <Link
-                href="/signup"
-                onClick={() => setOpen(false)}
-                className="flex w-full items-center justify-center h-11 clay-primary text-white text-base font-medium rounded-xl shadow transition"
-              >
+            <Link href="/signup" className="flex-1" onClick={() => setOpen(false)}>
+              <Button className="w-full gap-1.5">
                 Get Started
-              </Link>
-
-            </div>
-          </motion.div>
-
-        )}
-
-      </AnimatePresence>
-    </>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

@@ -1,78 +1,71 @@
-"use client";
+import { BookOpenCheck, FileText, Headphones, Network } from "lucide-react";
 
-import { motion } from "framer-motion";
-import { BrainCircuit, FileText, Sparkles } from "lucide-react";
-
-const cards = [
-  {
-    icon: BrainCircuit,
-    title: "AI Tutor",
-    desc: "Chat with your notes using RAG.",
-  },
+const highlights = [
   {
     icon: FileText,
-    title: "Smart Notes",
-    desc: "Generate summaries instantly.",
+    title: "Source-Grounded Citations",
+    desc: "Every answer includes clickable [1] chips linked directly to your uploaded PDF pages.",
   },
   {
-    icon: Sparkles,
-    title: "Flashcards",
-    desc: "Revise faster with AI.",
+    icon: BookOpenCheck,
+    title: "3-Panel Notebook Studio",
+    desc: "Toggle sources on or off while synthesizing notes, flashcards, and quizzes.",
+  },
+  {
+    icon: Headphones,
+    title: "2-Host Audio Overview",
+    desc: "Listen to conversational study podcasts generated from your lecture materials.",
+  },
+  {
+    icon: Network,
+    title: "Interactive Concept Maps",
+    desc: "Visualize hierarchical topic trees with direct page-jump inspection.",
   },
 ];
 
 export default function AuthShowcase() {
   return (
-    <section className="hidden lg:flex flex-1 items-center justify-center px-20">
-      <div className="max-w-xl">
+    <section className="hidden lg:flex flex-1 flex-col justify-center">
+      <div className="max-w-lg space-y-6">
+        <span className="inline-flex items-center rounded-full border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#1e1f20] px-3 py-1 text-xs font-medium text-slate-600 dark:text-zinc-300">
+          AI Research &amp; Study Studio
+        </span>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-6xl font-extrabold leading-tight text-slate-900"
-        >
-          Learn Smarter with
-          <span className="block bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 bg-clip-text text-transparent">
-            StudySphere AI
+        <h1 className="text-4xl font-semibold tracking-tight leading-tight text-slate-900 dark:text-zinc-50">
+          Your personal AI study hub.{" "}
+          <span className="text-indigo-600 dark:text-indigo-400">
+            Grounded &amp; verified.
           </span>
-        </motion.h1>
+        </h1>
 
-        <p className="mt-8 text-lg text-slate-600">
-          Upload your notes, chat with AI,
-          generate quizzes, flashcards,
-          mind maps and revision plans.
+        <p className="text-sm leading-6 text-slate-600 dark:text-zinc-400">
+          Upload lecture PDFs, slides, and notes. StudySphere turns them into an
+          interactive notebook with inline citations, briefing guides, quizzes,
+          and concept maps.
         </p>
 
-        <div className="mt-12 space-y-5">
-
-          {cards.map((card, index) => (
-            <motion.div
-              key={card.title}
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: index * 0.2 }}
-              className="rounded-2xl border border-white/80 bg-white/70 p-5 backdrop-blur-xl shadow-md"
-            >
-              <div className="flex items-center gap-4">
-
-                <div className="rounded-xl bg-indigo-50 p-3">
-                  <card.icon className="h-6 w-6 text-indigo-600" />
+        <div className="grid gap-3 pt-2">
+          {highlights.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="flex items-start gap-3.5 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#1e1f20] p-4"
+              >
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-700 bg-[#f9fafb] dark:bg-[#131314] text-indigo-600 dark:text-indigo-400">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                 </div>
-
                 <div>
-                  <h3 className="font-semibold text-slate-900">
-                    {card.title}
+                  <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                    {item.title}
                   </h3>
-
-                  <p className="text-sm text-slate-600">
-                    {card.desc}
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-zinc-400">
+                    {item.desc}
                   </p>
                 </div>
-
               </div>
-            </motion.div>
-          ))}
-
+            );
+          })}
         </div>
       </div>
     </section>

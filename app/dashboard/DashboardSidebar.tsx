@@ -14,17 +14,19 @@ import {
   Settings,
   LogOut,
   X,
-  GraduationCap,
+  BookOpen,
+  BookOpenCheck,
 } from "lucide-react";
 import { logout } from "@/lib/auth";
 
 const menu = [
-  { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { title: "Documents", href: "/dashboard/documents", icon: FileText },
+  { title: "Overview", href: "/dashboard", icon: LayoutDashboard },
+  { title: "Notebook Studio", href: "/dashboard/notebook", icon: BookOpenCheck },
+  { title: "Sources", href: "/dashboard/documents", icon: FileText },
   { title: "AI Chat", href: "/dashboard/chat", icon: MessageSquare },
   { title: "Notes", href: "/dashboard/notes", icon: NotebookPen },
   { title: "Flashcards", href: "/dashboard/flashcards", icon: Brain },
-  { title: "Quiz", href: "/dashboard/quizzes", icon: ClipboardCheck },
+  { title: "Quizzes", href: "/dashboard/quizzes", icon: ClipboardCheck },
   { title: "Mind Maps", href: "/dashboard/mindmaps", icon: Network },
 ];
 
@@ -33,7 +35,10 @@ interface DashboardSidebarProps {
   onClose?: () => void;
 }
 
-export default function DashboardSidebar({ isOpen = false, onClose }: DashboardSidebarProps) {
+export default function DashboardSidebar({
+  isOpen = false,
+  onClose,
+}: DashboardSidebarProps) {
   const pathname = usePathname();
 
   const handleLinkClick = () => {
@@ -41,29 +46,42 @@ export default function DashboardSidebar({ isOpen = false, onClose }: DashboardS
   };
 
   const sidebarContent = (
-    <div className="flex h-full w-72 flex-col bg-white border-r border-slate-200">
-      <div className="flex items-center justify-between border-b p-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white font-bold shadow-md shadow-indigo-200">
-            <GraduationCap size={22} />
+    <div className="flex h-full w-64 flex-col border-r border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#1e1f20]">
+      <div className="flex h-16 items-center justify-between border-b border-slate-200 dark:border-zinc-800 px-5">
+        <Link
+          href="/"
+          onClick={handleLinkClick}
+          className="flex items-center gap-2.5 text-slate-900 dark:text-zinc-100"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 dark:border-zinc-700 bg-[#f9fafb] dark:bg-[#131314] text-indigo-600 dark:text-indigo-400">
+            <BookOpen size={17} aria-hidden="true" />
+          </span>
+          <div className="leading-tight">
+            <span className="block text-sm font-semibold tracking-tight">
+              StudySphere
+            </span>
+            <span className="block text-[11px] text-slate-500 dark:text-zinc-400">
+              Research Studio
+            </span>
           </div>
-          <div>
-            <h1 className="text-xl font-bold leading-tight">StudySphere</h1>
-            <p className="text-xs text-slate-500">AI Study OS</p>
-          </div>
-        </div>
+        </Link>
+
         {onClose && (
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="lg:hidden p-2 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
+            className="lg:hidden rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-zinc-800"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         )}
       </div>
 
-      <nav className="flex-1 space-y-1.5 p-4 overflow-y-auto">
+      <nav
+        aria-label="Workspace navigation"
+        className="flex-1 space-y-1 p-3 overflow-y-auto"
+      >
         {menu.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
@@ -73,44 +91,56 @@ export default function DashboardSidebar({ isOpen = false, onClose }: DashboardS
               key={item.title}
               href={item.href}
               onClick={handleLinkClick}
-              className={`flex items-center gap-3 rounded-xl px-4 py-3 font-medium transition ${
+              aria-current={active ? "page" : undefined}
+              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                 active
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  ? "bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-50 border border-slate-200/80 dark:border-zinc-700"
+                  : "text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800/60 hover:text-slate-900 dark:hover:text-zinc-100"
               }`}
             >
-              <Icon size={20} />
-              {item.title}
+              <Icon
+                size={17}
+                className={
+                  active
+                    ? "text-indigo-600 dark:text-indigo-400"
+                    : "text-slate-400 dark:text-zinc-500"
+                }
+                aria-hidden="true"
+              />
+              <span>{item.title}</span>
             </Link>
           );
         })}
       </nav>
 
-      <div className="border-t p-4 space-y-1 bg-slate-50/50">
+      <div className="border-t border-slate-200 dark:border-zinc-800 p-3 space-y-1">
         <Link
           href="/dashboard/profile"
           onClick={handleLinkClick}
-          className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-slate-600 font-medium hover:bg-slate-100 transition"
+          aria-current={pathname === "/dashboard/profile" ? "page" : undefined}
+          className="flex items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800/60 hover:text-slate-900 dark:hover:text-zinc-100 transition-colors"
         >
-          <User size={20} />
-          Profile
+          <User size={17} aria-hidden="true" />
+          <span>Profile</span>
         </Link>
 
         <Link
           href="/dashboard/settings"
           onClick={handleLinkClick}
-          className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-slate-600 font-medium hover:bg-slate-100 transition"
+          aria-current={pathname === "/dashboard/settings" ? "page" : undefined}
+          className="flex items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800/60 hover:text-slate-900 dark:hover:text-zinc-100 transition-colors"
         >
-          <Settings size={20} />
-          Settings
+          <Settings size={17} aria-hidden="true" />
+          <span>Settings</span>
         </Link>
 
         <button
+          type="button"
           onClick={() => logout()}
-          className="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-red-600 font-medium hover:bg-red-50 transition"
+          className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
         >
-          <LogOut size={20} />
-          Logout
+          <LogOut size={17} aria-hidden="true" />
+          <span>Sign out</span>
         </button>
       </div>
     </div>
@@ -118,16 +148,19 @@ export default function DashboardSidebar({ isOpen = false, onClose }: DashboardS
 
   return (
     <>
-      {/* Desktop Sidebar */}
       <aside className="hidden lg:block shrink-0 h-screen sticky top-0">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Drawer Overlay */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Workspace menu"
+        >
           <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
             onClick={onClose}
           />
           <div className="relative z-10 flex h-full max-w-full">
@@ -137,4 +170,4 @@ export default function DashboardSidebar({ isOpen = false, onClose }: DashboardS
       )}
     </>
   );
-}
+}

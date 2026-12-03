@@ -143,38 +143,38 @@ export default function FileUploadBox({ onUploadSuccess, onProceedToRAG }: FileU
           relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 sm:p-10 text-center transition-all duration-300
           ${
             isDragging
-              ? "border-indigo-600 bg-indigo-50/80 scale-[1.01] shadow-lg shadow-indigo-100"
-              : "border-slate-300 bg-white hover:border-indigo-400 hover:bg-slate-50/50"
+              ? "border-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/30 scale-[1.01]"
+              : "border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#1e1f20] hover:border-slate-400 dark:hover:border-zinc-500"
           }
           ${uploading ? "pointer-events-none opacity-80" : ""}
         `}
       >
         {uploading ? (
           <div className="flex flex-col items-center justify-center py-4">
-            <Loader2 className="h-12 w-12 animate-spin text-indigo-600 mb-4" />
-            <p className="text-lg font-semibold text-slate-800">Processing & Uploading...</p>
-            <p className="text-sm text-slate-500 mt-1">Indexing document for AI analysis</p>
+            <Loader2 className="h-10 w-10 animate-spin text-indigo-600 dark:text-indigo-400 mb-3" />
+            <p className="text-base font-semibold text-slate-800 dark:text-zinc-100">Processing &amp; Uploading...</p>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">Indexing document for AI analysis</p>
           </div>
         ) : uploadedDoc ? (
           <div className="flex flex-col items-center justify-center py-2">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 shadow-inner">
-              <CheckCircle2 size={32} />
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 size={26} />
             </div>
-            <h3 className="text-xl font-bold text-slate-900">
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-zinc-100">
               {uploadedDoc.original_filename || "Document Uploaded Successfully!"}
             </h3>
-            <p className="mt-1 text-sm text-slate-500 max-w-md">
-              Document indexed and ready for interactive RAG analysis, AI Q&A, and study assistance.
+            <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400 max-w-md">
+              Document indexed and ready for interactive RAG analysis, AI Q&amp;A, and study assistance.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <button
                 onClick={handleProceedToRAG}
-                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-200 hover:from-indigo-700 hover:to-violet-700 transition-all hover:scale-[1.02]"
+                className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 transition-colors cursor-pointer"
               >
-                <Sparkles size={18} />
+                <Sparkles size={15} />
                 <span>Proceed with RAG Pipeline</span>
-                <ArrowRight size={16} />
+                <ArrowRight size={14} />
               </button>
 
               <button
@@ -182,7 +182,7 @@ export default function FileUploadBox({ onUploadSuccess, onProceedToRAG }: FileU
                   e.stopPropagation();
                   setUploadedDoc(null);
                 }}
-                className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+                className="rounded-xl border border-slate-200 dark:border-zinc-700 bg-[#f9fafb] dark:bg-[#131314] px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:border-slate-400 dark:hover:border-zinc-500 transition-colors cursor-pointer"
               >
                 Upload Another Document
               </button>
@@ -192,23 +192,25 @@ export default function FileUploadBox({ onUploadSuccess, onProceedToRAG }: FileU
         ) : (
           <div className="flex flex-col items-center justify-center">
             <div
-              className={`mb-4 flex h-16 w-16 items-center justify-center rounded-2xl transition-all ${
-                isDragging ? "bg-indigo-600 text-white shadow-md" : "bg-indigo-50 text-indigo-600"
+              className={`mb-3 flex h-12 w-12 items-center justify-center rounded-xl border transition-colors ${
+                isDragging
+                  ? "bg-indigo-600 border-indigo-600 text-white"
+                  : "border-slate-200 dark:border-zinc-700 bg-[#f9fafb] dark:bg-[#131314] text-indigo-600 dark:text-indigo-400"
               }`}
             >
-              <UploadCloud size={32} />
+              <UploadCloud size={24} />
             </div>
 
-            <h3 className="text-xl font-bold text-slate-800">
+            <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
               {isDragging ? "Drop your document here" : "Drag & drop your document here"}
             </h3>
 
-            <p className="mt-2 text-sm text-slate-500">
-              or <span className="font-semibold text-indigo-600 hover:underline">browse from your computer</span>
+            <p className="mt-1.5 text-xs text-slate-500 dark:text-zinc-400">
+              or <span className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">browse from your computer</span>
             </p>
 
-            <div className="mt-6 flex items-center gap-3 rounded-full bg-slate-100 px-4 py-1.5 text-xs font-medium text-slate-600">
-              <FileText size={14} className="text-indigo-500" />
+            <div className="mt-4 flex items-center gap-2 rounded-full border border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] px-3.5 py-1 text-xs font-medium text-slate-600 dark:text-zinc-300">
+              <FileText size={13} className="text-indigo-500 dark:text-indigo-400" />
               <span>Supports PDF, DOCX, PPTX (Up to 25MB)</span>
             </div>
           </div>
@@ -216,7 +218,7 @@ export default function FileUploadBox({ onUploadSuccess, onProceedToRAG }: FileU
       </div>
 
       {error && (
-        <div className="mt-3 flex items-center justify-between rounded-xl bg-red-50 p-4 text-sm font-medium text-red-600">
+        <div className="mt-3 flex items-center justify-between rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/40 p-4 text-sm font-medium text-red-600 dark:text-red-300">
           <div className="flex items-center gap-2">
             <AlertCircle size={18} className="shrink-0" />
             <span>{error}</span>

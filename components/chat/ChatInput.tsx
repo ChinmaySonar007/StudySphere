@@ -41,17 +41,18 @@ export default function ChatInput({ onSend, loading, disabled }: ChatInputProps)
   ];
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       {/* Quick Prompts suggestions */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {quickPrompts.map((prompt, idx) => (
           <button
             key={idx}
+            type="button"
             onClick={() => onSend(prompt)}
             disabled={loading || disabled}
-            className="flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50/50 px-3 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100/70 hover:border-indigo-200 transition disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-full border border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] px-3 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300 hover:border-slate-400 dark:hover:border-zinc-600 transition-colors disabled:opacity-50 cursor-pointer"
           >
-            <Sparkles size={12} className="text-indigo-500" />
+            <Sparkles size={11} className="text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
             <span>{prompt}</span>
           </button>
         ))}
@@ -65,20 +66,22 @@ export default function ChatInput({ onSend, loading, disabled }: ChatInputProps)
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Ask a question about your uploaded document..."
+          aria-label="Ask a question about your uploaded sources"
+          placeholder="Ask a question about your uploaded sources..."
           disabled={loading || disabled}
-          className="w-full resize-none rounded-2xl border border-slate-300 bg-white py-3.5 pl-4 pr-12 text-sm text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 transition disabled:opacity-60"
+          className="w-full resize-none rounded-2xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#131314] py-3 pl-4 pr-12 text-sm text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-indigo-500 dark:focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-colors disabled:opacity-60"
         />
 
         <button
           type="submit"
+          aria-label="Send question"
           disabled={!input.trim() || loading || disabled}
-          className="absolute right-2.5 flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition disabled:opacity-40 disabled:hover:bg-indigo-600 shadow-xs"
+          className="absolute right-2 flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition-colors disabled:opacity-40 disabled:hover:bg-indigo-600 cursor-pointer"
         >
           {loading ? (
             <Loader2 className="h-4 w-4 animate-spin text-white" />
           ) : (
-            <Send size={16} />
+            <Send size={15} />
           )}
         </button>
       </form>

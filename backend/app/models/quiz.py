@@ -31,6 +31,7 @@ class QuizQuestion(Base):
     options_json: Mapped[str] = mapped_column(Text, nullable=False)  # JSON string array of options
     correct_answer: Mapped[str] = mapped_column(Text, nullable=False)
     explanation: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    citation: Mapped[str] = mapped_column(String(64), nullable=False, default="")
 
     quiz = relationship("Quiz", back_populates="questions")
 

@@ -3,12 +3,16 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 
 import { api } from "@/lib/api";
 import { saveToken } from "@/lib/auth";
+import {
+  processOAuthCallbackFromUrl,
+  startGitHubOAuth,
+  startGoogleOAuth,
+} from "@/lib/oauth";
 import type { AuthResponse } from "@/types/auth";
 
 import { Button } from "@/components/ui/button";
@@ -19,60 +23,29 @@ export default function LoginCard() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const handleOAuthCallback = async () => {
-      if (typeof window === "undefined") return;
-
-      // Handle Google OAuth hash callback
-      if (window.location.hash.includes("access_token=") || window.location.hash.includes("id_token=")) {
-        const params = new URLSearchParams(window.location.hash.substring(1));
-        const token = params.get("id_token") || params.get("access_token");
-        if (token) {
-          try {
-            setLoading(true);
-            const res = await api.post<AuthResponse>("/auth/google", {
-              token: token,
-            });
-            saveToken(res.access_token);
-            router.push("/dashboard");
-          } catch (err: any) {
-            setError(err.message || "Google authentication failed.");
-          } finally {
-            setLoading(false);
-          }
-        }
+    let active = true;
+    async function checkOAuth() {
+      const result = await processOAuthCallbackFromUrl();
+      if (!active) return;
+      if (result.authenticated) {
+        router.push("/dashboard");
+      } else if (result.error) {
+        setError(result.error);
       }
-
-
-      // Handle GitHub OAuth search params code callback
-      const searchParams = new URLSearchParams(window.location.search);
-      const code = searchParams.get("code");
-      if (code) {
-        try {
-          setLoading(true);
-          const res = await api.post<AuthResponse>("/auth/github", {
-            code,
-          });
-          saveToken(res.access_token);
-          router.push("/dashboard");
-        } catch (err: any) {
-          setError(err.message || "GitHub authentication failed.");
-        } finally {
-          setLoading(false);
-        }
-      }
+    }
+    checkOAuth();
+    return () => {
+      active = false;
     };
-
-    handleOAuthCallback();
   }, [router]);
 
   const handleLogin = async () => {
     if (!email || !password) {
-      setError("Please enter email and password.");
+      setError("Please enter your email and password.");
       return;
     }
 
@@ -86,105 +59,82 @@ export default function LoginCard() {
       });
 
       saveToken(response.access_token);
-
       router.push("/dashboard");
     } catch (err: any) {
-      setError(
-        err.message || "Invalid email or password."
-      );
+      setError(err.message || "Invalid email or password.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleGoogleAuth = () => {
-    setLoading(true);
-    setError("");
-
-    const clientId =
-      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
-      "1091089553777-2jhcgt3fkrm1vf8aa3853a6j8li8mm6m.apps.googleusercontent.com";
-
-    const redirectUri = encodeURIComponent(`${window.location.origin}/login`);
-    const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=token%20id_token&scope=openid%20email%20profile&nonce=studysphere_${Date.now()}`;
-    window.location.href = googleAuthUrl;
-
-  };
-
-
-  const handleGitHubAuth = () => {
-    setLoading(true);
-    setError("");
-
-    const clientId = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
-
-    if (clientId && typeof window !== "undefined") {
-      const redirectUri = encodeURIComponent(`${window.location.origin}/login`);
-      const githubAuthUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=user:email`;
-      window.location.href = githubAuthUrl;
-    } else {
-      window.location.href = "https://github.com/login";
-    }
-  };
-
   return (
-    <section className="flex w-full items-center justify-center p-4 sm:p-8 lg:w-[480px]">
-      <motion.div
-        initial={{ opacity: 0, y: 25 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full rounded-[32px] border border-white/80 bg-white/80 p-6 sm:p-10 shadow-2xl backdrop-blur-2xl"
-      >
-        <h2 className="text-4xl font-bold text-slate-900">
-          Welcome Back
-        </h2>
-
-        <p className="mt-2 text-slate-600">
-          Sign in to continue your learning.
-        </p>
+    <section className="w-full max-w-md mx-auto lg:mx-0">
+      <div className="w-full rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#1e1f20] p-6 sm:p-8">
+        <div className="space-y-1.5">
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-zinc-50">
+            Welcome back
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-zinc-400">
+            Sign in to access your notebooks and sources.
+          </p>
+        </div>
 
         <form
           onSubmit={(e) => {
             e.preventDefault();
             handleLogin();
           }}
-          className="mt-8 space-y-5"
+          className="mt-6 space-y-4"
         >
-          <Input
-            type="email"
-            placeholder="Email Address"
-            autoComplete="email"
-            className="h-12 rounded-xl border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-indigo-500"
-            value={email}
-            onChange={(e) =>
-              setEmail(e.target.value)
-            }
-          />
-
-          <Input
-            type="password"
-            placeholder="Password"
-            autoComplete="current-password"
-            className="h-12 rounded-xl border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-indigo-500"
-            value={password}
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
-          />
-
-          <div className="flex items-center justify-between text-sm">
-            <label className="flex items-center gap-2 cursor-pointer text-slate-600">
-              <input type="checkbox" className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span>Remember me</span>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="login-email"
+              className="block text-xs font-medium text-slate-700 dark:text-zinc-300"
+            >
+              Email Address
             </label>
+            <Input
+              id="login-email"
+              type="email"
+              placeholder="you@university.edu"
+              autoComplete="email"
+              className="h-11 rounded-xl border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
 
-            <Link href="/forgot-password" className="font-medium text-indigo-600 hover:underline">
-              Forgot password?
-            </Link>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="login-password"
+                className="block text-xs font-medium text-slate-700 dark:text-zinc-300"
+              >
+                Password
+              </label>
+              <Link
+                href="/forgot-password"
+                className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <Input
+              id="login-password"
+              type="password"
+              placeholder="••••••••"
+              autoComplete="current-password"
+              className="h-11 rounded-xl border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </div>
 
           {error && (
-            <p className="text-sm text-red-600 bg-red-50 p-3 rounded-xl border border-red-200">
+            <p
+              role="alert"
+              className="text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/40 p-3 rounded-xl border border-red-200 dark:border-red-900/50"
+            >
               {error}
             </p>
           )}
@@ -192,55 +142,62 @@ export default function LoginCard() {
           <Button
             type="submit"
             disabled={loading}
-            className="h-12 w-full rounded-xl bg-indigo-600 font-semibold text-base text-white shadow-lg shadow-indigo-500/25 hover:bg-indigo-700 active:scale-[0.98] transition"
+            className="h-11 w-full rounded-xl font-medium"
           >
-            {loading
-              ? "Signing In..."
-              : "Login"}
+            {loading ? "Signing in..." : "Sign in"}
           </Button>
 
-          <div className="flex items-center gap-4 py-1">
-            <div className="h-px flex-1 bg-slate-200" />
-            <span className="text-xs font-medium uppercase tracking-wider text-slate-400">OR</span>
-            <div className="h-px flex-1 bg-slate-200" />
+          <div className="flex items-center gap-3 py-1">
+            <div className="h-px flex-1 bg-slate-200 dark:bg-zinc-800" />
+            <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+              or
+            </span>
+            <div className="h-px flex-1 bg-slate-200 dark:bg-zinc-800" />
           </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleGoogleAuth}
-            disabled={loading}
-            className="h-12 w-full justify-center gap-3 rounded-xl border-slate-200 bg-white font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900"
-          >
-            <FcGoogle size={22} />
-            Continue with Google
-          </Button>
+          <div className="space-y-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setLoading(true);
+                setError("");
+                startGoogleOAuth("/login");
+              }}
+              disabled={loading}
+              className="h-11 w-full justify-center gap-2.5 rounded-xl border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] text-slate-700 dark:text-zinc-200 hover:border-slate-400 dark:hover:border-zinc-600"
+            >
+              <FcGoogle size={18} />
+              <span>Continue with Google</span>
+            </Button>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleGitHubAuth}
-            disabled={loading}
-            className="h-12 w-full justify-center gap-2 sm:gap-3 rounded-xl border-slate-200 bg-white font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900"
-          >
-            <FaGithub size={20} className="text-slate-900 shrink-0" />
-            <span>Continue with GitHub</span>
-            <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800 border border-amber-200 shrink-0">
-              Coming Soon
-            </span>
-          </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setLoading(true);
+                setError("");
+                startGitHubOAuth("/login");
+              }}
+              disabled={loading}
+              className="h-11 w-full justify-center gap-2.5 rounded-xl border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] text-slate-700 dark:text-zinc-200 hover:border-slate-400 dark:hover:border-zinc-600"
+            >
+              <FaGithub size={17} className="shrink-0" />
+              <span>Continue with GitHub</span>
+            </Button>
+          </div>
 
-          <p className="pt-2 text-center text-sm text-slate-600">
-            Don't have an account?{" "}
+          <p className="pt-2 text-center text-xs text-slate-500 dark:text-zinc-400">
+            Don&apos;t have an account?{" "}
             <Link
               href="/signup"
-              className="font-semibold text-indigo-600 hover:underline"
+              className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
             >
-              Sign Up
+              Create account
             </Link>
           </p>
         </form>
-      </motion.div>
+      </div>
     </section>
   );
 }

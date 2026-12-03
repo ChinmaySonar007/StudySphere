@@ -27,7 +27,9 @@ class UserResponse(BaseModel):
     bio: str = ""
     avatar_url: str = ""
     study_goal: str = ""
+    academic_level: str = "Undergraduate — Computer Science"
     theme_preference: str = "system"
+    preferences_json: str = "{}"
     is_active: bool
 
     model_config = ConfigDict(
@@ -40,10 +42,12 @@ class UserProfileUpdate(BaseModel):
     bio: str | None = None
     avatar_url: str | None = None
     study_goal: str | None = None
+    academic_level: str | None = None
 
 
 class UserSettingsUpdate(BaseModel):
     theme_preference: str | None = None
+    preferences_json: str | None = None
 
 
 class UserStatsResponse(BaseModel):
@@ -54,4 +58,5 @@ class UserStatsResponse(BaseModel):
     total_quizzes: int
     avg_quiz_score: float
     total_mindmaps: int
-    total_documents: int
+    total_documents: int
+    total_storage_bytes: int = 0

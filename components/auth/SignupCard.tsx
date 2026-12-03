@@ -3,12 +3,16 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub } from "react-icons/fa";
 
 import { api } from "@/lib/api";
 import { saveToken } from "@/lib/auth";
+import {
+  processOAuthCallbackFromUrl,
+  startGitHubOAuth,
+  startGoogleOAuth,
+} from "@/lib/oauth";
 import type { AuthResponse } from "@/types/auth";
 
 import { Button } from "@/components/ui/button";
@@ -19,68 +23,30 @@ export default function SignupCard() {
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] =
-    useState("");
-
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const handleOAuthCallback = async () => {
-      if (typeof window === "undefined") return;
-
-      // Handle Google OAuth hash callback
-      if (window.location.hash.includes("access_token=") || window.location.hash.includes("id_token=")) {
-        const params = new URLSearchParams(window.location.hash.substring(1));
-        const token = params.get("id_token") || params.get("access_token");
-        if (token) {
-          try {
-            setLoading(true);
-            const res = await api.post<AuthResponse>("/auth/google", {
-              token: token,
-            });
-            saveToken(res.access_token);
-            router.push("/dashboard");
-          } catch (err: any) {
-            setError(err.message || "Google authentication failed.");
-          } finally {
-            setLoading(false);
-          }
-        }
+    let active = true;
+    async function checkOAuth() {
+      const result = await processOAuthCallbackFromUrl();
+      if (!active) return;
+      if (result.authenticated) {
+        router.push("/dashboard");
+      } else if (result.error) {
+        setError(result.error);
       }
-
-
-      // Handle GitHub OAuth search params code callback
-      const searchParams = new URLSearchParams(window.location.search);
-      const code = searchParams.get("code");
-      if (code) {
-        try {
-          setLoading(true);
-          const res = await api.post<AuthResponse>("/auth/github", {
-            code,
-          });
-          saveToken(res.access_token);
-          router.push("/dashboard");
-        } catch (err: any) {
-          setError(err.message || "GitHub authentication failed.");
-        } finally {
-          setLoading(false);
-        }
-      }
+    }
+    checkOAuth();
+    return () => {
+      active = false;
     };
-
-    handleOAuthCallback();
   }, [router]);
 
   const handleSignup = async () => {
-    if (
-      !fullName ||
-      !email ||
-      !password ||
-      !confirmPassword
-    ) {
+    if (!fullName || !email || !password || !confirmPassword) {
       setError("Please fill all fields.");
       return;
     }
@@ -104,226 +70,182 @@ export default function SignupCard() {
       setLoading(true);
       setError("");
 
-      const response = await api.post<AuthResponse>(
-        "/auth/register",
-        {
-          full_name: fullName,
-          email,
-          password,
-        }
-      );
+      const response = await api.post<AuthResponse>("/auth/register", {
+        full_name: fullName,
+        email,
+        password,
+      });
 
       saveToken(response.access_token);
-
       router.push("/dashboard");
     } catch (err: any) {
-      setError(
-        err.message || "Registration failed."
-      );
+      setError(err.message || "Registration failed.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleGoogleAuth = () => {
-    setLoading(true);
-    setError("");
-
-    const clientId =
-      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
-      "1091089553777-2jhcgt3fkrm1vf8aa3853a6j8li8mm6m.apps.googleusercontent.com";
-
-    const redirectUri = encodeURIComponent(`${window.location.origin}/signup`);
-    const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=token%20id_token&scope=openid%20email%20profile&nonce=studysphere_${Date.now()}`;
-    window.location.href = googleAuthUrl;
-
-  };
-
-
-  const handleGitHubAuth = () => {
-    setLoading(true);
-    setError("");
-
-    const clientId = process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID;
-
-    if (clientId && typeof window !== "undefined") {
-      const redirectUri = encodeURIComponent(`${window.location.origin}/signup`);
-      const githubAuthUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=user:email`;
-      window.location.href = githubAuthUrl;
-    } else {
-      window.location.href = "https://github.com/login";
-    }
-  };
-
-
-
-
   return (
-    <section className="flex w-full items-center justify-center p-4 sm:p-8 lg:w-[460px]">
-      <motion.div
-        initial={{ opacity: 0, y: 25 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="
-          w-full
-          rounded-[32px]
-          border
-          border-white/60
-          bg-white/70
-          p-6
-          sm:p-10
-          shadow-2xl
-          backdrop-blur-2xl
-        "
-      >
-        <h2 className="text-4xl font-bold text-slate-900">
-          Create Account
-        </h2>
+    <section className="w-full max-w-md mx-auto lg:mx-0">
+      <div className="w-full rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#1e1f20] p-6 sm:p-8">
+        <div className="space-y-1.5">
+          <h2 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-zinc-50">
+            Create account
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-zinc-400">
+            Start organizing your study materials with AI.
+          </p>
+        </div>
 
-        <p className="mt-2 text-slate-600">
-          Start your AI-powered learning journey.
-        </p>
-
-        <div className="mt-8 space-y-5">
-
-          <Input
-            type="text"
-            placeholder="Full Name"
-            className="h-12 rounded-xl border-slate-200 bg-white"
-            value={fullName}
-            onChange={(e) =>
-              setFullName(e.target.value)
-            }
-          />
-
-          <Input
-            type="email"
-            placeholder="Email Address"
-            className="h-12 rounded-xl border-slate-200 bg-white"
-            value={email}
-            onChange={(e) =>
-              setEmail(e.target.value)
-            }
-          />
-
-          <Input
-            type="password"
-            placeholder="Password"
-            className="h-12 rounded-xl border-slate-200 bg-white"
-            value={password}
-            onChange={(e) =>
-              setPassword(e.target.value)
-            }
-          />
-
-          <Input
-            type="password"
-            placeholder="Confirm Password"
-            className="h-12 rounded-xl border-slate-200 bg-white"
-            value={confirmPassword}
-            onChange={(e) =>
-              setConfirmPassword(
-                e.target.value
-              )
-            }
-          />
-
-          <label className="flex items-start gap-3 text-sm text-slate-600">
-            <input
-              type="checkbox"
-              className="mt-1 rounded border-slate-300"
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSignup();
+          }}
+          className="mt-6 space-y-4"
+        >
+          <div className="space-y-1.5">
+            <label
+              htmlFor="signup-name"
+              className="block text-xs font-medium text-slate-700 dark:text-zinc-300"
+            >
+              Full Name
+            </label>
+            <Input
+              id="signup-name"
+              type="text"
+              placeholder="Chinmay Sonar"
+              autoComplete="name"
+              className="h-11 rounded-xl border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
             />
+          </div>
 
-            <span>
-              I agree to the{" "}
-              <Link
-                href="#"
-                className="font-medium text-indigo-600 hover:underline"
+          <div className="space-y-1.5">
+            <label
+              htmlFor="signup-email"
+              className="block text-xs font-medium text-slate-700 dark:text-zinc-300"
+            >
+              Email Address
+            </label>
+            <Input
+              id="signup-email"
+              type="email"
+              placeholder="you@university.edu"
+              autoComplete="email"
+              className="h-11 rounded-xl border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="signup-password"
+                className="block text-xs font-medium text-slate-700 dark:text-zinc-300"
               >
-                Terms
-              </Link>{" "}
-              and{" "}
-              <Link
-                href="#"
-                className="font-medium text-indigo-600 hover:underline"
+                Password
+              </label>
+              <Input
+                id="signup-password"
+                type="password"
+                placeholder="Min 8 chars"
+                autoComplete="new-password"
+                className="h-11 rounded-xl border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="signup-confirm"
+                className="block text-xs font-medium text-slate-700 dark:text-zinc-300"
               >
-                Privacy Policy
-              </Link>
-            </span>
-          </label>
+                Confirm Password
+              </label>
+              <Input
+                id="signup-confirm"
+                type="password"
+                placeholder="Repeat password"
+                autoComplete="new-password"
+                className="h-11 rounded-xl border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
+          </div>
 
           {error && (
-            <p className="text-sm text-red-500">
+            <p
+              role="alert"
+              className="text-xs text-red-600 dark:text-red-300 bg-red-50 dark:bg-red-950/40 p-3 rounded-xl border border-red-200 dark:border-red-900/50"
+            >
               {error}
             </p>
           )}
 
           <Button
-            onClick={handleSignup}
+            type="submit"
             disabled={loading}
-            className="
-              h-12
-              w-full
-              rounded-xl
-              bg-indigo-600
-              text-white
-              shadow-lg
-              hover:bg-indigo-700
-            "
+            className="h-11 w-full rounded-xl font-medium"
           >
-            {loading
-              ? "Creating Account..."
-              : "Create Account"}
+            {loading ? "Creating account..." : "Create account"}
           </Button>
 
-          <div className="flex items-center gap-4">
-            <div className="h-px flex-1 bg-slate-200" />
-
-            <span className="text-sm text-slate-500">
-              OR
+          <div className="flex items-center gap-3 py-1">
+            <div className="h-px flex-1 bg-slate-200 dark:bg-zinc-800" />
+            <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+              or
             </span>
-
-            <div className="h-px flex-1 bg-slate-200" />
+            <div className="h-px flex-1 bg-slate-200 dark:bg-zinc-800" />
           </div>
 
-          <Button
-            variant="outline"
-            onClick={handleGoogleAuth}
-            disabled={loading}
-            className="h-12 w-full justify-center gap-3 rounded-xl border-slate-200 bg-white hover:bg-slate-50"
-          >
-            <FcGoogle size={22} />
-            Continue with Google
-          </Button>
+          <div className="space-y-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setLoading(true);
+                setError("");
+                startGoogleOAuth("/signup");
+              }}
+              disabled={loading}
+              className="h-11 w-full justify-center gap-2.5 rounded-xl border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] text-slate-700 dark:text-zinc-200 hover:border-slate-400 dark:hover:border-zinc-600"
+            >
+              <FcGoogle size={18} />
+              <span>Continue with Google</span>
+            </Button>
 
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setLoading(true);
+                setError("");
+                startGitHubOAuth("/signup");
+              }}
+              disabled={loading}
+              className="h-11 w-full justify-center gap-2.5 rounded-xl border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] text-slate-700 dark:text-zinc-200 hover:border-slate-400 dark:hover:border-zinc-600"
+            >
+              <FaGithub size={17} className="shrink-0" />
+              <span>Continue with GitHub</span>
+            </Button>
+          </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleGitHubAuth}
-            disabled={loading}
-            className="h-12 w-full justify-center gap-2 sm:gap-3 rounded-xl border-slate-200 bg-white font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900"
-          >
-            <FaGithub size={20} className="text-slate-900 shrink-0" />
-            <span>Continue with GitHub</span>
-            <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800 border border-amber-200 shrink-0">
-              Coming Soon
-            </span>
-          </Button>
-
-
-          <p className="pt-3 text-center text-sm text-slate-600">
+          <p className="pt-2 text-center text-xs text-slate-500 dark:text-zinc-400">
             Already have an account?{" "}
             <Link
               href="/login"
-              className="font-semibold text-indigo-600 hover:underline"
+              className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
             >
-              Sign In
+              Sign in
             </Link>
           </p>
-
-        </div>
-      </motion.div>
+        </form>
+      </div>
     </section>
   );
 }

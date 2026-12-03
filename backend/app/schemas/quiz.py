@@ -7,6 +7,7 @@ class QuizQuestionBase(BaseModel):
     options: list[str]
     correct_answer: str
     explanation: str = ""
+    citation: str = ""
 
 
 class QuizQuestionResponse(QuizQuestionBase):

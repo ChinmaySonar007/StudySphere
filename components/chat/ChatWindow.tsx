@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Sparkles, Layers, Loader2, Trash2, BookOpen } from "lucide-react";
-import Message, { ChatMessage } from "./Message";
+import Message, { ChatMessage, Citation } from "./Message";
 import ChatInput from "./ChatInput";
+import CitationModal from "./CitationModal";
 import { api } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 
@@ -29,6 +30,7 @@ export default function ChatWindow({ initialDocumentId }: ChatWindowProps) {
   const [fetchingDocs, setFetchingDocs] = useState(true);
   const [deletingDoc, setDeletingDoc] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [activeCitation, setActiveCitation] = useState<Citation | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -119,6 +121,7 @@ export default function ChatWindow({ initialDocumentId }: ChatWindowProps) {
         id: (Date.now() + 1).toString(),
         role: "assistant",
         content: response.answer || "No response generated.",
+        citations: response.citations || [],
         createdAt: new Date().toLocaleTimeString([], {
           hour: "2-digit",
           minute: "2-digit",
@@ -150,29 +153,29 @@ export default function ChatWindow({ initialDocumentId }: ChatWindowProps) {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-10rem)] max-w-5xl mx-auto rounded-3xl border border-slate-200/80 bg-white shadow-xl overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-8rem)] max-w-5xl mx-auto rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#1e1f20] overflow-hidden">
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-slate-50/70 px-6 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#1e1f20] px-5 py-3.5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-100">
-            <Sparkles size={20} />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 dark:border-zinc-700 bg-[#f9fafb] dark:bg-[#131314] text-indigo-600 dark:text-indigo-400">
+            <Sparkles size={18} />
           </div>
 
           <div>
-            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-100 flex items-center gap-2">
               RAG AI Assistant
             </h2>
-            <p className="text-xs text-slate-500">
-              Interactive document Q&A powered by vector store retrieval & Gemini
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
+              Interactive document Q&amp;A powered by vector store retrieval &amp; Gemini
             </p>
           </div>
         </div>
 
         {/* Active Document Selector & Actions */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 shadow-xs">
-            <Layers size={14} className="text-indigo-600 shrink-0" />
-            <span className="font-semibold text-slate-500 shrink-0">Context:</span>
+          <div className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] px-3 py-1.5 text-xs text-slate-700 dark:text-zinc-200">
+            <Layers size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+            <span className="font-medium text-slate-500 dark:text-zinc-400 shrink-0">Context:</span>
             {fetchingDocs ? (
               <Loader2 size={12} className="animate-spin text-slate-400" />
             ) : (
@@ -181,11 +184,11 @@ export default function ChatWindow({ initialDocumentId }: ChatWindowProps) {
                 onChange={(e) =>
                   setSelectedDocId(e.target.value ? Number(e.target.value) : null)
                 }
-                className="bg-transparent font-semibold text-slate-800 focus:outline-none cursor-pointer max-w-[200px] truncate"
+                className="bg-transparent font-medium text-slate-800 dark:text-zinc-100 focus:outline-none cursor-pointer max-w-[200px] truncate"
               >
-                <option value="">All Uploaded Documents</option>
+                <option value="" className="bg-white dark:bg-[#1e1f20]">All Uploaded Documents</option>
                 {documents.map((doc) => (
-                  <option key={doc.id} value={doc.id}>
+                  <option key={doc.id} value={doc.id} className="bg-white dark:bg-[#1e1f20]">
                     {doc.original_filename} ({doc.status})
                   </option>
                 ))}
@@ -198,7 +201,7 @@ export default function ChatWindow({ initialDocumentId }: ChatWindowProps) {
               onClick={handleDeleteSelectedDoc}
               disabled={deletingDoc}
               title="Delete selected file"
-              className="flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100 hover:text-red-700 transition disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/40 px-2.5 py-1.5 text-xs font-semibold text-red-600 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-950/70 transition disabled:opacity-50 cursor-pointer"
             >
               {deletingDoc ? (
                 <Loader2 size={13} className="animate-spin" />
@@ -213,7 +216,7 @@ export default function ChatWindow({ initialDocumentId }: ChatWindowProps) {
             <button
               onClick={handleClearChat}
               title="Clear chat history"
-              className="p-2 rounded-xl border border-slate-200 bg-white text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition"
+              className="p-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-[#f9fafb] dark:bg-[#131314] text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 transition cursor-pointer"
             >
               <Trash2 size={16} />
             </button>
@@ -222,30 +225,36 @@ export default function ChatWindow({ initialDocumentId }: ChatWindowProps) {
       </div>
 
       {/* Messages Scroll Area */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-slate-50/30">
+      <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-[#f9fafb]/60 dark:bg-[#131314]/60">
         {messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full py-12 text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 mb-4 shadow-inner">
-              <BookOpen size={32} />
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#1e1f20] text-indigo-600 dark:text-indigo-400 mb-4">
+              <BookOpen size={26} />
             </div>
-            <h3 className="text-xl font-bold text-slate-800">
+            <h3 className="text-lg font-semibold text-slate-900 dark:text-zinc-100">
               Proceeding with RAG Pipeline
             </h3>
-            <p className="mt-2 text-sm text-slate-500 max-w-md">
+            <p className="mt-1.5 text-xs text-slate-500 dark:text-zinc-400 max-w-md">
               {activeDoc
                 ? `Active context: "${activeDoc.original_filename}". Ask any question to retrieve answers from this document.`
                 : "Ask questions to search your study materials and generate detailed AI answers."}
             </p>
           </div>
         ) : (
-          messages.map((msg) => <Message key={msg.id} message={msg} />)
+          messages.map((msg) => (
+            <Message
+              key={msg.id}
+              message={msg}
+              onSelectCitation={(cit) => setActiveCitation(cit)}
+            />
+          ))
         )}
 
         {loading && (
-          <div className="flex items-center gap-3 p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100/60 max-w-xs">
-            <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
-            <span className="text-xs font-semibold text-indigo-900">
-              Querying vector store & Gemini AI...
+          <div className="flex items-center gap-3 p-3.5 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#1e1f20] max-w-xs">
+            <Loader2 className="h-4 w-4 animate-spin text-indigo-600 dark:text-indigo-400" />
+            <span className="text-xs font-medium text-slate-700 dark:text-zinc-300">
+              Querying vector store &amp; Gemini AI...
             </span>
           </div>
         )}
@@ -254,9 +263,15 @@ export default function ChatWindow({ initialDocumentId }: ChatWindowProps) {
       </div>
 
       {/* Footer Chat Input */}
-      <div className="border-t border-slate-200 bg-white p-4">
+      <div className="border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#1e1f20] p-4">
         <ChatInput onSend={handleSendQuery} loading={loading} />
       </div>
+
+      {/* Citation Inspector Modal */}
+      <CitationModal
+        citation={activeCitation}
+        onClose={() => setActiveCitation(null)}
+      />
     </div>
   );
 }

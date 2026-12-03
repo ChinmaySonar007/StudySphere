@@ -17,7 +17,7 @@ from app.crud.note import (
     update_note,
     delete_note,
 )
-from app.services.rag_service import query_rag_pipeline
+from app.services.note_service import generate_briefing_note
 
 router = APIRouter(
     prefix="/notes",
@@ -86,23 +86,18 @@ def generate_note_from_document(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
 ):
-    query_text = f"Create comprehensive study notes summarizing the core concepts{f' regarding {payload.topic}' if payload.topic else ''}."
-    rag_result = query_rag_pipeline(
+    title, content = generate_briefing_note(
         db=db,
         user_id=current_user.id,
-        query=query_text,
         document_id=payload.document_id,
-        top_k=10,
+        topic=payload.topic,
     )
-    
-    title = f"AI Notes: {payload.topic or 'Study Summary'}"
-    content = rag_result.get("answer", "No notes could be generated.")
-    
+
     note_in = NoteCreate(
         title=title,
         content=content,
-        category="AI Generated",
-        tags="AI, StudyNotes",
+        category="Briefing Guide",
+        tags="ai-briefing,study-guide",
         document_id=payload.document_id,
     )
     return create_note(db, current_user.id, note_in)
