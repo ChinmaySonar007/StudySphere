@@ -318,6 +318,21 @@ def query_rag_pipeline(
     except Exception as err:
         logger.warning(f"Filter search failed, falling back to standard search: {err}")
 
+    # Auto-heal if ChromaDB was wiped on an ephemeral deploy host while file remains on disk
+    if not docs and len(target_ids) == 1:
+        try:
+            doc_obj = get_document(db, target_ids[0])
+            if doc_obj:
+                file_path = os.path.join(settings.UPLOAD_DIR, doc_obj.filename)
+                if os.path.exists(file_path):
+                    from app.services.index_service import index_document
+                    index_document(file_path, document_id=doc_obj.id, user_id=doc_obj.user_id)
+                    docs = vectorstore.similarity_search(
+                        query, k=top_k, filter={"document_id": str(doc_obj.id)}
+                    )
+        except Exception as heal_err:
+            logger.warning(f"Auto-reindex fallback skipped: {heal_err}")
+
     # Fallback to standard similarity search if filter returned nothing or threw error
     if not docs and not target_ids:
         try:

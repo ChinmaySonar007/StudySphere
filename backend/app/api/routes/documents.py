@@ -49,7 +49,6 @@ router = APIRouter(
     response_model=DocumentResponse,
 )
 def upload(
-    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user),
@@ -60,11 +59,16 @@ def upload(
         file,
     )
 
-    background_tasks.add_task(
-        process_document,
-        document.id,
-        path,
-    )
+    # Index synchronously so the document is immediately READY for RAG on return
+    # (prevents race conditions and lost BackgroundTasks in deployed environments).
+    process_document(document.id, path)
+    db.refresh(document)
+
+    if document.status == "FAILED":
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Document was uploaded, but vector indexing failed. Check backend logs and embedding configuration.",
+        )
 
     return document
 
